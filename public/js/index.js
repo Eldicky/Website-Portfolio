@@ -1,390 +1,331 @@
-// Smooth scrolling for navigation links
-document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-  anchor.addEventListener("click", function (e) {
-    e.preventDefault();
-    const target = document.querySelector(this.getAttribute("href"));
-    if (target) {
-      target.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+"use strict";
+
+const root = document.documentElement;
+root.classList.add("js");
+
+/* Reveal sections once as they scroll into view */
+const revealer = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("is-in");
+      revealer.unobserve(entry.target);
     }
-  });
-});
+  },
+  { rootMargin: "0px 0px -10% 0px" }
+);
+document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
 
-// Active navigation link highlighting
-window.addEventListener("scroll", () => {
-  const sections = document.querySelectorAll("section[id]");
-  const navLinks = document.querySelectorAll(".nav-link");
-
-  let current = "";
-  sections.forEach((section) => {
-    const sectionTop = section.offsetTop - 100;
-    if (pageYOffset >= sectionTop) {
-      current = section.getAttribute("id");
+/* Mark the current section in the navigation */
+const navLinks = [...document.querySelectorAll(".bar nav a, .talk")];
+const spy = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      const link = navLinks.find((a) => a.hash === `#${entry.target.id}`);
+      if (!link) continue;
+      if (entry.isIntersecting) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
     }
-  });
+  },
+  { rootMargin: "-50% 0px -50% 0px" }
+);
+document.querySelectorAll("main > section").forEach((section) => spy.observe(section));
 
-  navLinks.forEach((link) => {
-    link.classList.remove("active");
-    if (link.getAttribute("href") === `#${current}`) {
-      link.classList.add("active");
+/* Repeat the tags so the moving row stays full on very wide screens */
+const TAG_COPIES = 5;
+const track = document.querySelector(".track");
+const tagSet = track.firstElementChild;
+track.append(...Array.from({ length: TAG_COPIES - 1 }, () => tagSet.cloneNode(true)));
+
+/* Project pictures open in a viewer. Phones follow the link to a new page instead. */
+const viewer = document.querySelector(".viewer");
+const roomForViewer = matchMedia("(min-width: 48rem)");
+document.querySelector(".cards").addEventListener("click", (event) => {
+  const link = event.target.closest(".shot, .screens");
+  if (!link || !roomForViewer.matches || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  const card = link.closest(".card");
+  const title = card.querySelector("h3").textContent;
+  const pictures = [...card.querySelectorAll(".shot img")].map((img) => {
+    const copy = img.cloneNode();
+    copy.alt = `${title} screens`;
+    return copy;
+  });
+  viewer.querySelector("h2").textContent = title;
+  viewer.querySelector(".viewer-shots").replaceChildren(...pictures);
+  viewer.showModal();
+  viewer.querySelector(".viewer-shots").scrollTop = 0;
+});
+viewer.addEventListener("click", (event) => {
+  if (event.target === viewer || event.target.closest("button")) viewer.close();
+});
+
+/* Line numbers down the side, like a code editor */
+const LINE_HEIGHT = 24;
+const gutter = document.querySelector(".gutter");
+new ResizeObserver(() => {
+  const count = Math.floor(document.body.offsetHeight / LINE_HEIGHT) - 3;
+  gutter.textContent = Array.from({ length: count }, (_, i) => i + 1).join("\n");
+}).observe(document.body);
+
+/* Portrait drawn in characters. A pixelated patch of the real photo follows the mouse, or a finger on phones. */
+const GLYPHS = ".:-/+=*x#%@";
+const COLUMNS = 88;
+const CELL_RATIO = 1.45;
+const FRAME_MS = 33;
+const INTRO_MS = 1400;
+const BLOCKS = 44; // pixel blocks across the portrait
+const STILL_LENS = { x: 0.51, y: 0.37, reach: 0.39 }; // the face, for visitors who prefer less motion
+const EDGE_NOISE = 0.09; // how ragged the pixel edge is
+const SCRAMBLE = 0.05; // width of the scrambled ring at the edge
+const PIXELS = 0.07; // width of the flat color ring behind it
+const LENS_REACH = 0.42; // size of the patch
+const LENS_EASE = 0.18; // how closely the patch follows the mouse
+const TOUCH_HOLD_MS = 1500; // how long the patch stays after a tap
+const canvas = document.querySelector(".portrait canvas");
+const ctx = canvas.getContext("2d");
+const photo = new Image();
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const sheet = document.createElement("canvas"); // the finished character drawing
+let cells = [];
+let blocks = [];
+let size = 0;
+let cellWidth = 0;
+let visible = true;
+let running = false;
+let lastFrame = 0;
+let introStart = 0;
+let pointer = null;
+let touchTimer = 0;
+let lens = { x: 0, y: 0, reach: 0 };
+
+function buildPortrait() {
+  size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
+  if (!size) return;
+  canvas.width = canvas.height = sheet.width = sheet.height = size;
+  cellWidth = size / COLUMNS;
+  const rows = Math.floor(COLUMNS / CELL_RATIO);
+  const sample = document.createElement("canvas");
+  sample.width = COLUMNS;
+  sample.height = rows;
+  const sampler = sample.getContext("2d", { willReadFrequently: true });
+  sampler.drawImage(photo, 0, 0, COLUMNS, rows);
+  const pixels = sampler.getImageData(0, 0, COLUMNS, rows).data;
+  const pen = sheet.getContext("2d");
+  pen.font = ctx.font = `600 ${cellWidth * 1.5}px "JetBrains Mono", monospace`;
+  pen.textBaseline = ctx.textBaseline = "top";
+  cells = [];
+  for (let i = 0; i < COLUMNS * rows; i++) {
+    const [r, g, b, alpha] = pixels.subarray(i * 4, i * 4 + 4);
+    if (alpha < 110) continue;
+    const light = Math.min(0.999, ((0.3 * r + 0.59 * g + 0.11 * b) / 255) * 1.25);
+    const x = (i % COLUMNS) * cellWidth;
+    const y = Math.floor(i / COLUMNS) * cellWidth * CELL_RATIO;
+    cells.push({ x, y });
+    pen.fillStyle = light > 0.62 ? "#FFFFFF" : light > 0.3 ? "#9188EC" : "#7163F1";
+    pen.fillText(GLYPHS[Math.floor(light * GLYPHS.length)], x, y);
+  }
+}
+
+function buildBlocks() {
+  const sample = document.createElement("canvas");
+  sample.width = sample.height = BLOCKS;
+  const sampler = sample.getContext("2d", { willReadFrequently: true });
+  sampler.imageSmoothingQuality = "high";
+  sampler.drawImage(photo, 0, 0, BLOCKS, BLOCKS);
+  const pixels = sampler.getImageData(0, 0, BLOCKS, BLOCKS).data;
+  blocks = Array.from({ length: BLOCKS * BLOCKS }, (_, i) => {
+    const column = i % BLOCKS;
+    const row = Math.floor(i / BLOCKS);
+    const x = Math.round((column * size) / BLOCKS);
+    const y = Math.round((row * size) / BLOCKS);
+    const centerX = (column + 0.5) / BLOCKS;
+    const centerY = (row + 0.5) / BLOCKS;
+    const noise = (Math.random() - 0.5) * EDGE_NOISE;
+    const [r, g, b, alpha] = pixels.subarray(i * 4, i * 4 + 4);
+    return {
+      x,
+      y,
+      width: Math.round(((column + 1) * size) / BLOCKS) - x,
+      height: Math.round(((row + 1) * size) / BLOCKS) - y,
+      centerX,
+      centerY,
+      noise,
+      color: `rgb(${r} ${g} ${b} / ${alpha / 255})`,
+    };
+  });
+}
+
+/* From the edge of the patch inward, each block goes from code to scrambled, to a flat color, to the photo */
+function drawPhoto() {
+  if (!lens.reach) return;
+  const scale = photo.naturalWidth / size;
+  for (const { x, y, width, height, centerX, centerY, noise, color } of blocks) {
+    const age = lens.reach - Math.hypot(centerX - lens.x, centerY - lens.y) - noise;
+    if (age <= 0) continue;
+    if (age < SCRAMBLE) {
+      ctx.fillStyle = "#241B4B";
+      ctx.fillRect(x, y, width, height);
+      ctx.fillStyle = Math.random() < 0.5 ? "#FFFFFF" : "#9188EC";
+      ctx.fillText(GLYPHS[Math.floor(Math.random() * GLYPHS.length)], x + width * 0.2, y);
+      continue;
     }
-  });
-});
-
-// Form submission (placeholder functionality)
-document.querySelector("form").addEventListener("submit", function (e) {
-  e.preventDefault();
-
-  // Get form data
-  const formData = new FormData(this);
-  const name = formData.get("name");
-  const email = formData.get("email");
-  const subject = formData.get("subject");
-  const message = formData.get("message");
-
-  // Simple validation
-  if (!name || !email || !subject || !message) {
-    return;
-  }
-
-  // Simulate form submission
-  const submitBtn = this.querySelector('button[type="submit"]');
-  const originalText = submitBtn.innerHTML;
-
-  submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending...';
-  submitBtn.disabled = true;
-
-  setTimeout(() => {
-    this.reset();
-    submitBtn.innerHTML = originalText;
-    submitBtn.disabled = false;
-  }, 2000);
-});
-
-// Intersection Observer for animations
-const observerOptions = {
-  threshold: 0.1,
-  rootMargin: "0px 0px -50px 0px",
-};
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.style.opacity = "1";
-      entry.target.style.transform = "translateY(0)";
-    }
-  });
-}, observerOptions);
-
-// Observe elements for animation
-document.querySelectorAll(".card-hover, .skill-bar").forEach((el) => {
-  el.style.opacity = "0";
-  el.style.transform = "translateY(30px)";
-  el.style.transition = "all 0.6s ease-out";
-  observer.observe(el);
-});
-
-// Mobile menu toggle (basic implementation)
-const mobileMenuBtn = document.querySelector(".md\\:hidden button");
-const navLinks = document.querySelector(".md\\:flex");
-
-if (mobileMenuBtn) {
-  mobileMenuBtn.addEventListener("click", () => {
-    // This would toggle mobile menu in a real implementation
-    console.log("Mobile menu toggle clicked");
-  });
-}
-
-// Add parallax effect to hero section
-window.addEventListener("scroll", () => {
-  const scrolled = window.pageYOffset;
-  const parallax = document.querySelector("#home .absolute");
-  if (parallax) {
-    parallax.style.transform = `translateY(${scrolled * 0.5}px)`;
-  }
-});
-
-// Add typing effect restart on scroll
-const typingElement = document.querySelector(".typing-animation");
-if (typingElement) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.style.animation = "none";
-        entry.target.offsetHeight; // Trigger reflow
-        entry.target.style.animation = "typing 3s steps(40, end), blink-caret 0.75s step-end infinite";
-      }
-    });
-  });
-  observer.observe(typingElement);
-}
-// Navigation scroll behavior - REPLACE your existing window.addEventListener('scroll') with this:
-window.addEventListener("scroll", () => {
-  const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-  const navbar = document.getElementById("navbar");
-  const navLinks = document.getElementById("nav-links");
-
-  // Navigation icon/text toggle
-  if (scrollTop <= 50) {
-    // At top - show full navigation
-    if (navbar) navbar.classList.remove("nav-scrolled");
-    if (navLinks) navLinks.classList.remove("nav-scrolled");
-  } else {
-    // Scrolled down - show icon-only navigation
-    if (navbar) navbar.classList.add("nav-scrolled");
-    if (navLinks) navLinks.classList.add("nav-scrolled");
-  }
-
-  // Active navigation link highlighting (existing functionality)
-  const sections = document.querySelectorAll("section[id]");
-  const navLinksElements = document.querySelectorAll(".nav-link");
-
-  let current = "";
-  sections.forEach((section) => {
-    const sectionTop = section.offsetTop - 100;
-    if (scrollTop >= sectionTop) {
-      current = section.getAttribute("id");
-    }
-  });
-
-  navLinksElements.forEach((link) => {
-    link.classList.remove("active");
-    if (link.getAttribute("href") === `#${current}`) {
-      link.classList.add("active");
-    }
-  });
-
-  // Parallax effect (existing functionality)
-  const parallax = document.querySelector("#home .absolute");
-  if (parallax) {
-    parallax.style.transform = `translateY(${scrollTop * 0.5}px)`;
-  }
-});
-
-// Rate limiting variables
-let lastSubmissionTime = 0;
-const RATE_LIMIT_DELAY = 5000; // 1 minute in milliseconds
-
-// Modal functions
-function showModal() {
-  const modal = document.getElementById("messageModal");
-  const content = document.getElementById("modalContent");
-
-  modal.classList.remove("hidden");
-  setTimeout(() => {
-    content.classList.remove("scale-95", "opacity-0");
-    content.classList.add("scale-100", "opacity-100");
-  }, 10);
-}
-
-function closeModal() {
-  const modal = document.getElementById("messageModal");
-  const content = document.getElementById("modalContent");
-
-  content.classList.remove("scale-100", "opacity-100");
-  content.classList.add("scale-95", "opacity-0");
-
-  setTimeout(() => {
-    modal.classList.add("hidden");
-  }, 300);
-}
-
-function showErrorModal(message) {
-  const modal = document.getElementById("errorModal");
-  const content = document.getElementById("errorModalContent");
-  const errorMessage = document.getElementById("errorMessage");
-
-  errorMessage.textContent = message;
-  modal.classList.remove("hidden");
-  setTimeout(() => {
-    content.classList.remove("scale-95", "opacity-0");
-    content.classList.add("scale-100", "opacity-100");
-  }, 10);
-}
-
-function closeErrorModal() {
-  const modal = document.getElementById("errorModal");
-  const content = document.getElementById("errorModalContent");
-
-  content.classList.remove("scale-100", "opacity-100");
-  content.classList.add("scale-95", "opacity-0");
-
-  setTimeout(() => {
-    modal.classList.add("hidden");
-  }, 300);
-}
-
-function showRateLimitModal() {
-  const modal = document.getElementById("rateLimitModal");
-  const content = document.getElementById("rateLimitModalContent");
-
-  modal.classList.remove("hidden");
-  setTimeout(() => {
-    content.classList.remove("scale-95", "opacity-0");
-    content.classList.add("scale-100", "opacity-100");
-  }, 10);
-}
-
-function closeRateLimitModal() {
-  const modal = document.getElementById("rateLimitModal");
-  const content = document.getElementById("rateLimitModalContent");
-
-  content.classList.remove("scale-100", "opacity-100");
-  content.classList.add("scale-95", "opacity-0");
-
-  setTimeout(() => {
-    modal.classList.add("hidden");
-  }, 300);
-}
-
-// Enhanced email validation function
-function isValidEmail(email) {
-  // More comprehensive email regex
-  const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
-  return emailRegex.test(email);
-}
-
-// Form submission handler
-document.querySelector("form").addEventListener("submit", async function (e) {
-  e.preventDefault();
-
-  // Check rate limiting
-  const currentTime = Date.now();
-  if (currentTime - lastSubmissionTime < RATE_LIMIT_DELAY) {
-    showRateLimitModal();
-    return;
-  }
-
-  // Get form data
-  const formData = new FormData(this);
-  const name = formData.get("name").trim();
-  const email = formData.get("email").trim();
-  const subject = formData.get("subject").trim();
-  const message = formData.get("message").trim();
-  const logo = "https://pierreavestruz-portfolio.netlify.app/public/img/personal-logo-black.png";
-
-  // Validation
-  if (!name || name.length < 2) {
-    showErrorModal("Please enter a valid name (at least 2 characters).");
-    return;
-  }
-
-  if (!email) {
-    showErrorModal("Please enter an email address.");
-    return;
-  }
-
-  if (!isValidEmail(email)) {
-    showErrorModal("Please enter a valid email address (e.g., example@domain.com).");
-    return;
-  }
-
-  if (!subject || subject.length < 3) {
-    showErrorModal("Please enter a subject (at least 3 characters).");
-    return;
-  }
-
-  if (!message || message.length < 10) {
-    showErrorModal("Please enter a more detailed message (at least 10 characters).");
-    return;
-  }
-
-  // Update button state
-  const submitBtn = this.querySelector('button[type="submit"]');
-  const originalText = submitBtn.innerHTML;
-
-  submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending...';
-  submitBtn.disabled = true;
-
-  try {
-    // Send email using EmailJS
-    const result = await emailjs.send(
-      "service_lsx3t0i", // Your EmailJS service ID
-      "template_f829im5", // Your EmailJS template ID
-      {
-        from_name: name,
-        from_email: email,
-        subject: subject,
-        message: message,
-        to_email: "pierreaves@email.com",
-        personal_logo: logo,
-      }
-    );
-
-    // Success
-    lastSubmissionTime = currentTime;
-    setTimeout(() => {
-      this.reset();
-
-      // Select the submit button again in case it's lost
-      const btn = document.querySelector('form button[type="submit"]');
-      btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Send Message';
-      btn.disabled = false;
-    }, 1000);
-
-    showModal();
-  } catch (error) {
-    console.error("Error sending message:", error);
-    showErrorModal("Failed to send message. Please try again or contact me directly at pierreaves@email.com");
-  } finally {
-    // Reset button
-    submitBtn.innerHTML = originalText;
-    submitBtn.disabled = false;
-  }
-});
-
-// Close modals when clicking outside of them
-document.addEventListener("click", function (e) {
-  if (e.target.id === "messageModal") {
-    closeModal();
-  }
-  if (e.target.id === "errorModal") {
-    closeErrorModal();
-  }
-  if (e.target.id === "rateLimitModal") {
-    closeRateLimitModal();
-  }
-});
-
-// Close modals with Escape key
-document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape") {
-    closeModal();
-    closeErrorModal();
-    closeRateLimitModal();
-  }
-});
-
-// Show more/less projects functionality
-document.addEventListener("DOMContentLoaded", function () {
-  const showMoreBtn = document.getElementById("showMoreProjects");
-  const hiddenProjects = document.getElementById("hiddenProjects");
-
-  showMoreBtn.addEventListener("click", function () {
-    if (hiddenProjects.classList.contains("md:hidden")) {
-      // Show projects with slide down animation
-      hiddenProjects.classList.remove("md:hidden");
-      hiddenProjects.classList.add("animate-slideDown");
-
-      // Add fade in animation for cards after slide down starts
-      setTimeout(() => {
-        hiddenProjects.classList.add("animate-fadeInUp");
-      }, 100);
-
-      showMoreBtn.innerHTML = '<i class="fa-solid fa-caret-up transition-transform duration-300 text-[30px]"></i';
+    ctx.fillStyle = "#7163F1";
+    ctx.fillRect(x, y, width, height);
+    if (age < SCRAMBLE + PIXELS) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, width, height);
     } else {
-      // Hide projects with slide up animation
-      hiddenProjects.classList.remove("animate-fadeInUp");
-      hiddenProjects.classList.add("animate-fadeOut", "animate-slideUp");
-
-      setTimeout(() => {
-        hiddenProjects.classList.add("md:hidden");
-        hiddenProjects.classList.remove("animate-slideDown", "animate-slideUp", "animate-fadeOut");
-      }, 400);
-
-      showMoreBtn.innerHTML = '<i class="fa-solid fa-caret-down transition-transform duration-300 text-[30px]"></i>';
+      ctx.drawImage(photo, x * scale, y * scale, width * scale, height * scale, x, y, width, height);
     }
-  });
+  }
+}
+
+/* The patch opens under the mouse, trails it, and closes when it leaves */
+function moveLens() {
+  const target = pointer ?? lens;
+  const ease = lens.reach ? LENS_EASE : 1;
+  const reach = lens.reach + ((pointer ? LENS_REACH : 0) - lens.reach) * LENS_EASE;
+  lens = {
+    x: lens.x + (target.x - lens.x) * ease,
+    y: lens.y + (target.y - lens.y) * ease,
+    reach: reach < 0.01 ? 0 : reach,
+  };
+}
+
+function flicker(limit) {
+  ctx.fillStyle = "#FFFFFF";
+  for (let i = 0; i < 60; i++) {
+    const { x, y } = cells[Math.floor(Math.random() * cells.length)];
+    if (y > limit) continue;
+    ctx.clearRect(x, y, cellWidth, cellWidth * CELL_RATIO);
+    ctx.fillText(GLYPHS[Math.floor(Math.random() * GLYPHS.length)], x, y);
+  }
+}
+
+function paint(time) {
+  if (!size) return;
+  const intro = Math.min(1, (time - introStart) / INTRO_MS);
+  const shown = Math.max(1, size * intro);
+  ctx.clearRect(0, 0, size, size);
+  ctx.drawImage(sheet, 0, 0, size, shown, 0, 0, size, shown);
+  flicker(shown);
+  moveLens();
+  drawPhoto();
+}
+
+const canMove = () => visible && !lessMotion.matches;
+function loop(time) {
+  running = canMove();
+  if (!running) return;
+  if (time - lastFrame >= FRAME_MS) {
+    lastFrame = time;
+    paint(time);
+  }
+  requestAnimationFrame(loop);
+}
+function play() {
+  if (running || !canMove()) return;
+  running = true;
+  requestAnimationFrame(loop);
+}
+function paintStill() {
+  ctx.clearRect(0, 0, size, size);
+  ctx.drawImage(sheet, 0, 0);
+  lens = STILL_LENS;
+  drawPhoto();
+}
+
+function followPointer(event) {
+  clearTimeout(touchTimer);
+  pointer = { x: event.offsetX / canvas.clientWidth, y: event.offsetY / canvas.clientHeight };
+}
+canvas.addEventListener("pointerdown", followPointer);
+canvas.addEventListener("pointermove", followPointer);
+canvas.addEventListener("pointerleave", (event) => {
+  clearTimeout(touchTimer);
+  touchTimer = setTimeout(() => (pointer = null), event.pointerType === "touch" ? TOUCH_HOLD_MS : 0);
+});
+
+photo.src = "/public/img/pierre-cutout.webp";
+Promise.all([photo.decode(), document.fonts.load('600 12px "JetBrains Mono"')])
+  .then(() => {
+    introStart = performance.now();
+    new ResizeObserver(() => {
+      buildPortrait();
+      buildBlocks();
+      if (size && !canMove()) paintStill();
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      play();
+    }).observe(canvas);
+  })
+  .catch((error) => console.error("Portrait:", error));
+/* Contact form, sent through EmailJS. These IDs are public by design. */
+const EMAILJS_URL = "https://api.emailjs.com/api/v1.0/email/send";
+const EMAILJS_IDS = { service_id: "service_1prafsd", template_id: "template_f829im5", user_id: "h3KtbWg07kVFd0pk3" };
+const MY_EMAIL = "pierreavest@gmail.com";
+const LOGO_URL = "https://pierreavestruz-portfolio.netlify.app/public/img/personal-logo-black.png";
+const SEND_COOLDOWN_MS = 60_000;
+const SEND_TIMEOUT_MS = 20_000;
+
+const form = document.getElementById("contact-form");
+const status = form.querySelector(".status");
+const button = form.querySelector("button");
+let lastSentAt = -Infinity;
+
+// Native minlength counts spaces, so check the trimmed text instead.
+form.noValidate = true;
+const fields = [...form.querySelectorAll(".field input, .field textarea")];
+function checkField(field) {
+  const length = field.value.trim().length;
+  const min = Math.max(field.minLength, 1);
+  field.setCustomValidity(length < min ? `Please enter at least ${min} character${min > 1 ? "s" : ""}.` : "");
+}
+fields.forEach((field) => field.addEventListener("input", () => field.setCustomValidity("")));
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  status.textContent = "";
+  fields.forEach(checkField);
+  if (!form.reportValidity()) return;
+
+  const data = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+  if (data["company-url"]) return; // only bots fill the hidden field
+  if (performance.now() - lastSentAt < SEND_COOLDOWN_MS) {
+    status.textContent = "Your last message was just sent. Please wait a minute before sending another.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Sending...";
+  try {
+    const response = await fetch(EMAILJS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      body: JSON.stringify({
+        ...EMAILJS_IDS,
+        template_params: {
+          from_name: data.name,
+          from_email: data.email,
+          subject: data.subject,
+          message: data.message,
+          to_email: MY_EMAIL,
+          personal_logo: LOGO_URL,
+        },
+      }),
+    });
+    if (!response.ok) throw new Error(`EmailJS answered ${response.status}: ${await response.text()}`);
+    lastSentAt = performance.now();
+    form.reset();
+    status.textContent = "Message sent. Thank you, I'll reply by email.";
+  } catch (error) {
+    console.error("Contact form:", error);
+    status.textContent = `Your message could not be sent. Please email me at ${MY_EMAIL}.`;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Send message";
+  }
 });

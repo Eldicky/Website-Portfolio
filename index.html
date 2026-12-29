@@ -2,636 +2,168 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pierre Avestruz Potfolio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
-    <link rel="icon" type="image" href="/public/img/personal-logo-portfolio.png" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.emailjs.com; form-action 'self'; base-uri 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pierre Avestruz | Full-stack developer in the Philippines</title>
+    <meta name="description" content="Pierre Avestruz is a full-stack developer in Metro Manila who designs and builds websites and mobile apps for growing businesses." />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pierre Avestruz | Full-stack developer" />
+    <meta property="og:description" content="Websites and mobile apps for growing businesses, from the screen to the database." />
+    <meta property="og:url" content="https://pierreavestruz-portfolio.netlify.app/" />
+    <meta property="og:image" content="https://pierreavestruz-portfolio.netlify.app/public/img/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://pierreavestruz-portfolio.netlify.app/" />
+    <link rel="icon" type="image/png" href="/public/img/favicon-light.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" href="/public/img/favicon.png" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href="/public/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/public/css/index.css" />
+    <script src="/public/js/index.js" defer></script>
   </head>
-  <body class="bg-slate-900 text-white">
-    <!-- Success Modal -->
-    <div id="messageModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
-      <div class="bg-slate-800 p-8 rounded-lg max-w-md w-full mx-4 transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
-        <div class="text-center">
-          <div class="mb-4">
-            <div class="w-16 h-16 mx-auto bg-green-500 rounded-full flex items-center justify-center">
-              <i class="fas fa-check text-white text-2xl"></i>
-            </div>
-          </div>
-          <h3 class="text-xl font-bold text-white mb-2">Message Sent!</h3>
-          <p class="text-gray-300 mb-6">Thank you for your message. I'll get back to you as soon as possible.</p>
-          <button onclick="closeModal()" class="bg-cyan-500 hover:bg-cyan-600 px-6 py-2 rounded-lg font-semibold transition-all duration-300 text-white">Close</button>
-        </div>
-      </div>
-    </div>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
 
-    <!-- Error Modal -->
-    <div id="errorModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
-      <div class="bg-slate-800 p-8 rounded-lg max-w-md w-full mx-4 transform transition-all duration-300 scale-95 opacity-0" id="errorModalContent">
-        <div class="text-center">
-          <div class="mb-4">
-            <div class="w-16 h-16 mx-auto bg-red-500 rounded-full flex items-center justify-center">
-              <i class="fas fa-exclamation-triangle text-white text-2xl"></i>
-            </div>
-          </div>
-          <h3 class="text-xl font-bold text-white mb-2">Error</h3>
-          <p class="text-gray-300 mb-6" id="errorMessage">Something went wrong. Please try again.</p>
-          <button onclick="closeErrorModal()" class="bg-red-500 hover:bg-red-600 px-6 py-2 rounded-lg font-semibold transition-all duration-300 text-white">Close</button>
-        </div>
-      </div>
-    </div>
+    <header class="bar">
+      <a class="logo" href="#top" aria-label="Pierre Avestruz, back to top"><span aria-hidden="true"></span></a>
+      <nav aria-label="Main">
+        <a href="#work"><span>Work</span><i aria-hidden="true">.jsx</i></a>
+        <a href="#skills"><span>Skills</span><i aria-hidden="true">.sql</i></a>
+        <a href="#ai"><span>AI</span><i aria-hidden="true">.md</i></a>
+        <a href="#experience"><span>Experience</span><i aria-hidden="true">.log</i></a>
+      </nav>
+      <a class="talk" href="#contact">Contact</a>
+    </header>
+    <div class="gutter" aria-hidden="true"></div>
 
-    <!-- Navigation -->
-    <nav class="fixed top-0 w-full bg-slate-900/95 backdrop-blur-sm z-50 border-b border-slate-800" id="navbar">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center py-4 nav-container">
-          <div class="ms-4"><img class="w-8 sm:w-11" src="/public/img/personal-logo-portfolio.png" alt="my personal logo" /></div>
-          <div class="flex space-x-5 md:space-x-8" id="nav-links">
-            <a href="#home" class="nav-link hover:text-cyan-400 flex items-center space-x-2">
-              <i class="fas fa-home nav-icon text-xs sm:text-base"></i>
-              <span class="nav-text">Home</span>
-            </a>
-            <a href="#about" class="nav-link hover:text-cyan-400 flex items-center space-x-2">
-              <i class="fas fa-user nav-icon text-xs sm:text-base"></i>
-              <span class="nav-text">About</span>
-            </a>
-            <a href="#experience" class="nav-link hover:text-cyan-400 flex items-center space-x-2">
-              <i class="fas fa-briefcase nav-icon text-xs sm:text-base"></i>
-              <span class="nav-text">Experience</span>
-            </a>
-            <a href="#projects" class="nav-link hover:text-cyan-400 flex items-center space-x-2">
-              <i class="fas fa-code nav-icon text-xs sm:text-base"></i>
-              <span class="nav-text">Projects</span>
-            </a>
-            <a href="#contact" class="nav-link hover:text-cyan-400 flex items-center space-x-2">
-              <i class="fas fa-envelope nav-icon text-xs sm:text-base"></i>
-              <span class="nav-text">Contact</span>
-            </a>
-          </div>
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <h1><span class="line"><span>Full-stack</span></span> <span class="line"><span>developer</span></span></h1>
+          <p class="lead">I'm Pierre Avestruz. I design and build websites and mobile apps for growing businesses, from the screen people tap to the database behind it.</p>
+          <ul class="facts">
+            <li><strong>iOS + Android</strong><span>Patient app live in both stores</span></li>
+            <li><strong>HealthCube</strong><span>Full-stack developer since 2025</span></li>
+            <li><strong>Cum laude</strong><span>BS Information Technology</span></li>
+          </ul>
+          <p class="actions"><a class="btn" href="#contact">Start a project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a> <a class="link" href="#work">See my work</a></p>
         </div>
-      </div>
-    </nav>
+        <div class="portrait">
+          <canvas role="img" aria-label="Portrait of Pierre Avestruz drawn in code characters"></canvas>
+          <noscript><img src="/public/img/pierre-cutout.webp" width="900" height="900" alt="Pierre Avestruz" /></noscript>
+        </div>
+      </section>
 
-    <!-- Hero Section -->
-    <section id="home" class="min-h-screen gradient-bg geometric-bg flex items-center justify-center relative overflow-hidden">
-      <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-20 left-20 w-64 h-64 border border-cyan-400 rotate-45 animate-pulse"></div>
-        <div class="absolute bottom-20 right-20 w-48 h-48 border border-cyan-400 rotate-12 animate-pulse"></div>
-        <div
-          class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 border border-cyan-400 rounded-full animate-spin"
-          style="animation-duration: 20s"
-        ></div>
+      <div class="ticker">
+        <div class="track" aria-hidden="true"><div><span class="tag-react">React</span><span class="tag-typescript">TypeScript</span><span class="tag-javascript">JavaScript</span><span class="tag-node">Node.js</span><span class="tag-mysql">MySQL</span><span class="tag-postgresql">PostgreSQL</span><span class="tag-tailwind">Tailwind</span><span class="tag-delphi">Delphi/Pascal</span><span class="tag-figma">Figma</span><span class="tag-claude">Claude Code</span><span class="tag-replit">Replit</span><span class="tag-gemini">Gemini</span></div></div>
       </div>
 
-      <div class="text-center z-10 fade-in-up">
-        <div class="flex justify-center mb-8">
-          <img id="personal-logo" class="w-[10rem] md:w-[16rem]" src="/public/img/personal-logo-portfolio.png" alt="" />
+      <section class="panel work" id="work">
+        <h2 class="reveal">Selected work</h2>
+        <ul class="cards">
+          <li class="card reveal">
+            <a class="shot shot-app" href="https://hcportal.healthcube.com.ph/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="/public/img/work/patient-portal-3.webp" width="640" height="1386" loading="lazy" alt="" /><img src="/public/img/work/patient-portal-4.webp" width="640" height="1386" loading="lazy" alt="" /><img src="/public/img/work/patient-portal-2.webp" width="640" height="1386" loading="lazy" alt="" /><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+            <h3>Health Cube Patient Portal</h3>
+            <p>A portal where patients see their results, appointments and visit history. Live on the web, Android and iOS.</p>
+            <p class="note">Built with a team. I handled a large part of the development.</p>
+            <p class="url"><span>Website</span><a href="https://hcportal.healthcube.com.ph/" target="_blank" rel="noopener noreferrer">hcportal.healthcube.com.ph</a></p>
+            <p class="url"><span>Android</span><a href="https://play.google.com/store/apps/details?id=com.healthcube.hc.patientportal&amp;hl=en" target="_blank" rel="noopener noreferrer">play.google.com/store/apps/details?id=com.healthcube.hc.patientportal</a></p>
+            <p class="url"><span>iOS</span><a href="https://apps.apple.com/ph/app/health-cube-patient-portal/id6797376529" target="_blank" rel="noopener noreferrer">apps.apple.com/ph/app/health-cube-patient-portal/id6797376529</a></p>
+          </li>
+          <li class="card reveal">
+            <a class="shot" href="/public/img/work/lbelib.webp" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/public/img/work/lbelib.webp" width="1200" height="2468" loading="lazy" alt="" /><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+            <h3>LBELib</h3>
+            <p>An online library for Lawang Bato National High School. Students search, preview and borrow books, and librarians manage requests and returns.</p>
+            <p class="note">School capstone built with a team. I built 70% of the front end.</p>
+            <p class="mono">HTML, CSS, JavaScript, Bootstrap, Django, SQL</p>
+            <p class="url"><a class="screens" href="/public/img/work/lbelib.webp" target="_blank" rel="noopener">View the LBELib screens</a></p>
+          </li>
+          <li class="card reveal">
+            <a class="shot" href="/public/img/work/case-records.webp" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/public/img/work/case-records.webp" width="1200" height="1763" loading="lazy" alt="" /><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+            <h3>Case Records</h3>
+            <p>A system for the Office of the City Prosecutor in Valenzuela to add, search and update its case records.</p>
+            <p class="note">Proposed during my internship. The records shown are sample data.</p>
+            <p class="mono">React, Node.js, JavaScript, MariaDB</p>
+            <p class="url"><a class="screens" href="/public/img/work/case-records.webp" target="_blank" rel="noopener">View the Case Records screens</a></p>
+          </li>
+          <li class="card reveal">
+            <a class="shot" href="/public/img/work/coffee-life.webp" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/public/img/work/coffee-life.webp" width="1200" height="1565" loading="lazy" alt="" /><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+            <h3>Coffee Life</h3>
+            <p>A delivery system for a coffee shop, with pages for riders, dispatch and completed orders.</p>
+            <p class="note">Class project. I designed the three pages shown.</p>
+            <p class="mono">HTML, CSS, JavaScript, Django, SQL</p>
+            <p class="url"><a class="screens" href="/public/img/work/coffee-life.webp" target="_blank" rel="noopener">View the Coffee Life screens</a></p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="skills" id="skills">
+        <h2 class="giant reveal">Skills</h2>
+        <ol class="rows">
+          <li class="row reveal"><span class="num" aria-hidden="true">01</span><h3>Interface</h3><p>Responsive websites and mobile apps, designed around the people using them.</p><p class="mono">HTML, CSS, JavaScript, TypeScript, React, Tailwind, Figma, Canva, Google Stitch</p></li>
+          <li class="row reveal"><span class="num" aria-hidden="true">02</span><h3>Server</h3><p>Reusable back-end code and clinical reports for a working healthcare system.</p><p class="mono">Node.js, Delphi/Pascal, uniGUI, JasperSoft Studio</p></li>
+          <li class="row reveal"><span class="num" aria-hidden="true">03</span><h3>Database</h3><p>Lean table layouts and queries that return the right answer quickly.</p><p class="mono">MySQL, PostgreSQL</p></li>
+        </ol>
+      </section>
+
+      <section class="ai" id="ai">
+        <div class="reveal">
+          <h2>Experienced <em>vibe coder</em></h2>
+          <p class="lead">I build with AI tools, mainly Claude Code and Replit. They help me move faster. I still set the plan, review the work and test it before it goes live.</p>
+          <ul class="chips" aria-label="AI tools I use"><li>Claude Code</li><li>Replit</li><li>Gemini</li><li>Antigravity</li></ul>
         </div>
-        <h1 class="text-4xl md:text-7xl font-bold mb-4">Pierre <span class="text-cyan-400">Avestruz</span></h1>
-        <div class="text-xl md:text-2xl text-gray-300 mb-8 typing-animation">Full Stack Developer</div>
-        <p class="text-lg text-gray-400 mb-8 max-w-2xl mx-auto">
-          Crafting beautiful, responsive, and user-friendly web experiences with modern technologies and creative design solutions.
-        </p>
-        <div class="flex justify-center space-x-4">
-          <a href="#projects" class="bg-cyan-500 hover:bg-cyan-600 px-8 py-3 rounded-lg font-semibold transition-all duration-300 glow-effect"> View My Work </a>
-          <a href="#contact" class="border border-cyan-500 hover:bg-cyan-500 px-8 py-3 rounded-lg font-semibold transition-all duration-300"> Get In Touch </a>
+        <figure class="editor reveal">
+          <figcaption><span>CLAUDE.md</span> Some of the rules I set for this website</figcaption>
+          <ol>
+            <li>Don't write website code until Pierre approves the plan.</li>
+            <li>DESIGN.md overrides every design skill.</li>
+            <li>Use Context7 for current library documentation.</li>
+            <li>Use Playwright to check pages at phone and desktop widths.</li>
+          </ol>
+        </figure>
+      </section>
+
+      <section class="experience" id="experience">
+        <div class="experience-top reveal"><h2>Experience</h2><a class="link" href="/public/Pierre%20Avestruz-CV.pdf" target="_blank" rel="noopener">Open my CV (PDF)</a></div>
+        <ol class="jobs">
+          <li class="job reveal"><p class="year"><strong>2025</strong> <span class="mono">to present</span></p><div><h3>HealthCube</h3><p>Junior programmer, full-stack developer. I build web pages, back-end code and reports for the clinical system, and helped bring its patient app to iOS and Android.</p></div></li>
+          <li class="job reveal"><p class="year"><strong>2024</strong> <span class="mono">June to November</span></p><div><h3>Office of the City Prosecutor, Valenzuela</h3><p>Intern. I proposed a case records system for the office and built its front end.</p></div></li>
+          <li class="job reveal"><p class="year"><strong>2021</strong> <span class="mono">to 2025</span></p><div><h3>Pamantasan ng Lungsod ng Valenzuela</h3><p>BS Information Technology, cum laude and Dean's Lister. I built 70% of the front end for our capstone, an online school library.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="panel contact" id="contact">
+        <div class="reveal">
+          <h2>Let's build something</h2>
+          <p class="lead">Tell me about your business and what the website or app should do. I'll reply by email.</p>
+          <p><a class="mail" href="mailto:pierreavest@gmail.com">pierreavest@gmail.com</a></p>
+          <p>Valenzuela, Metro Manila</p>
         </div>
-      </div>
-    </section>
+        <form id="contact-form" class="reveal">
+            <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" /></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" /></div>
+            <div class="field wide"><label for="subject">Subject</label><input id="subject" name="subject" type="text" required minlength="3" maxlength="120" /></div>
+            <div class="field wide"><label for="message">Message</label><textarea id="message" name="message" rows="5" required minlength="10" maxlength="3000"></textarea></div>
+            <div class="trap" aria-hidden="true"><label for="company-url">Leave this empty</label><input id="company-url" name="company-url" type="text" tabindex="-1" autocomplete="off" /></div>
+            <button class="btn" type="submit">Send message</button>
+            <p class="status" role="status"></p>
+            <noscript><p class="wide">The form needs JavaScript. You can email me directly instead.</p></noscript>
+          </form>
+      </section>
+    </main>
 
-    <!-- About Section -->
-    <section id="about" class="py-20 bg-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div class="order-2 lg:order-1">
-            <h2 class="text-4xl font-bold mb-6">About <span class="text-cyan-400">Me</span></h2>
-            <p class="text-gray-300 text-lg mb-6">
-              Full-Stack Developer proficient in Pascal, TypeScript, and JavaScript, specializing in React, Tailwind CSS, Node.js, and API integration. Experienced in building
-              clean, scalable, and reusable backend systems, alongside optimized, accurate, and minimal database schemas and queries across MariaDB, MySQL, and PostgreSQL.
-            </p>
-            <p class="text-gray-300 text-lg mb-8">
-              Skilled in cross-platform mobile development using Capacitor (Android/Xcode Swift), version control with GitHub, Jaspersoft reporting, UI design (Figma, Google
-              Stitch), and AI-assisted workflows using Replit, Gemini, Antigravity, and Claude.
-            </p>
-
-            <!-- Skills -->
-            <div class="space-y-4">
-              <h3 class="text-xl font-semibold text-cyan-400 mb-4">Technical Skills</h3>
-              <div class="space-y-3">
-                <div>
-                  <div class="flex justify-between mb-1">
-                    <span class="text-gray-300">HTML/CSS</span>
-                    <span class="text-cyan-400">95%</span>
-                  </div>
-                  <div class="w-full bg-gray-700 rounded-full h-2">
-                    <div class="skill-bar h-2 rounded-full" style="width: 95%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between mb-1">
-                    <span class="text-gray-300">JavaScript</span>
-                    <span class="text-cyan-400">90%</span>
-                  </div>
-                  <div class="w-full bg-gray-700 rounded-full h-2">
-                    <div class="skill-bar h-2 rounded-full" style="width: 90%; animation-delay: 0.2s"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between mb-1">
-                    <span class="text-gray-300">Bootstrap</span>
-                    <span class="text-cyan-400">85%</span>
-                  </div>
-                  <div class="w-full bg-gray-700 rounded-full h-2">
-                    <div class="skill-bar h-2 rounded-full" style="width: 85%; animation-delay: 0.4s"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between mb-1">
-                    <span class="text-gray-300">Tailwind CSS</span>
-                    <span class="text-cyan-400">92%</span>
-                  </div>
-                  <div class="w-full bg-gray-700 rounded-full h-2">
-                    <div class="skill-bar h-2 rounded-full" style="width: 92%; animation-delay: 0.6s"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="order-1 lg:order-2 flex justify-center">
-            <div class="relative">
-              <div class="w-80 h-80 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 p-1 glow-effect">
-                <div class="w-full h-full rounded-2xl bg-slate-800 flex items-center justify-center">
-                  <img src="/public/img/my-picture.png" alt="Pierre Avestruz" class="w-72 h-72 rounded-xl object-cover" />
-                </div>
-              </div>
-              <div class="absolute -bottom-4 -right-4 bg-cyan-500 text-white p-4 rounded-lg shadow-lg">
-                <i class="fas fa-code text-2xl"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Experience Section -->
-    <section id="experience" class="py-20 bg-slate-900">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 class="text-4xl font-bold text-center mb-16">Work <span class="text-cyan-400">Experience</span></h2>
-        <div class="space-y-8">
-          <!-- Capstone Project 1 & 2 -->
-          <div class="bg-slate-800 rounded-lg p-8 card-hover border border-slate-700">
-            <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
-              <div>
-                <h3 class="text-2xl font-bold text-cyan-400">Front-End Developer</h3>
-                <p class="text-xl text-gray-300">Capstone Project 1 & 2</p>
-              </div>
-              <div class="text-gray-400 mt-2 md:mt-0">
-                <i class="fas fa-calendar-alt mr-2"></i>
-                2023 – 2024
-              </div>
-            </div>
-            <p class="text-gray-300 mb-4">
-              Developed 80% of the front end for the 'Lawang Bato National Highschool E-Library' web application using the Django Framework. Utilized HTML, CSS, Bootstrap,
-              Tailwind CSS, and JavaScript to create responsive and functional UIs.
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">HTML</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">CSS</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">JavaScript</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Bootstrap</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">SQL</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Django</span>
-            </div>
-          </div>
-
-          <!-- Game Development 1 & 2 -->
-          <div class="bg-slate-800 rounded-lg p-8 card-hover border border-slate-700">
-            <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
-              <div>
-                <h3 class="text-2xl font-bold text-cyan-400">Game Developer</h3>
-                <p class="text-xl text-gray-300">Game Development 1 & 2</p>
-              </div>
-              <div class="text-gray-400 mt-2 md:mt-0">
-                <i class="fas fa-calendar-alt mr-2"></i>
-                2023 - 2024
-              </div>
-            </div>
-            <p class="text-gray-300 mb-4">
-              Designed and developed the board game <em>'Killing Intent'</em>, including the rules, game flow, board, and all game assets. Also designed a TTRPG game with full
-              UI/UX assets like menus, character and monster cards, and weapon cards.
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Game Design</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Illustration</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">UI/UX</span>
-            </div>
-          </div>
-
-          <!-- Office of the City Prosecutor -->
-          <div class="bg-slate-800 rounded-lg p-8 card-hover border border-slate-700">
-            <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
-              <div>
-                <h3 class="text-2xl font-bold text-cyan-400">Intern</h3>
-                <p class="text-xl text-gray-300">Office of the City Prosecutor (Valenzuela)</p>
-              </div>
-              <div class="text-gray-400 mt-2 md:mt-0">
-                <i class="fas fa-calendar-alt mr-2"></i>
-                2024
-              </div>
-            </div>
-            <p class="text-gray-300 mb-4">
-              Proposed a system designed to enhance the office's efficiency. Worked on the backend using Node.js and frontend using TypeScript and React.
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Node.js</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">TypeScript</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">React</span>
-            </div>
-          </div>
-
-          <!-- DESO Support Staff -->
-          <div class="bg-slate-800 rounded-lg p-8 card-hover border border-slate-700">
-            <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
-              <div>
-                <h3 class="text-2xl font-bold text-cyan-400">Technical Support</h3>
-                <p class="text-xl text-gray-300">DESO Technical Support Staff – COMELEC</p>
-              </div>
-              <div class="text-gray-400 mt-2 md:mt-0">
-                <i class="fas fa-calendar-alt mr-2"></i>
-                2025
-              </div>
-            </div>
-            <p class="text-gray-300 mb-4">
-              Will provide technical assistance and oversee the ACM machine operations during the elections as part of the COMELEC technical team.
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Technical Support</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Election Tech</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">COMELEC</span>
-            </div>
-          </div>
-
-          <div class="bg-slate-800 rounded-lg p-8 card-hover border border-slate-700">
-            <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
-              <div>
-                <h3 class="text-2xl font-bold text-cyan-400">Full Stack Developer</h3>
-                <p class="text-xl text-gray-300">Jr. Programmer at Healthcube Medical Clinics</p>
-              </div>
-              <div class="text-gray-400 mt-2 md:mt-0">
-                <i class="fas fa-calendar-alt mr-2"></i>
-                2025 - Present
-              </div>
-            </div>
-            <p class="text-gray-300 mb-4">
-              Developed and maintained web applications for Healthcube Medical Clinics, focusing on both front-end and back-end development to ensure seamless user experiences
-              and efficient data management.
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Front-end Developer</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Back-end Developer</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">Web Applications</span>
-              <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-sm">App Development</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Projects Section -->
-    <section id="projects" class="py-20 bg-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-7 lg:px-8">
-        <h2 class="text-4xl font-bold text-center mb-16">Featured <span class="text-cyan-400">Projects</span></h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <!-- Project 1 -->
-          <div
-            class="project bg-slate-900 rounded-lg card-hover border border-slate-700 transform transition-all duration-500 ease-out hover:scale-110 hover:shadow-2xl hover:shadow-cyan-500/20 hover:border-cyan-500/50 will-change-transform group"
-          >
-            <a href="/views/pages/lbelib.html">
-              <div class="project-image h-48 flex items-center justify-center overflow-hidden rounded-t-lg">
-                <div class="text-center transform transition-all duration-500 group-hover:scale-105">
-                  <img
-                    src="/public/img/lbelib/student/home-page.png"
-                    alt="LBELIB Project"
-                    class="w-full h-full object-cover transition-all duration-500 group-hover:brightness-110"
-                  />
-                </div>
-              </div>
-              <div class="p-6">
-                <h3 class="text-xl font-bold mb-3">LBELIB</h3>
-                <p class="text-gray-300 mb-4">
-                  An E-library web application for the school Lawang Bato National Highschool, proposed for our capstone project. It features a user-friendly interface for
-                  students and teachers to access library resources, manage book loans, and search for materials.
-                </p>
-                <div class="flex flex-wrap gap-2 mb-4">
-                  <span class="bg-orange-500/20 text-orange-400 px-2 py-1 rounded text-sm">HTML/CSS</span>
-                  <span class="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-sm">JavaScript</span>
-                  <span class="bg-purple-500/20 text-purple-400 px-2 py-1 rounded text-sm">Bootstrap</span>
-                  <span class="bg-green-600/20 text-green-500 px-2 py-1 rounded text-sm">Django</span>
-                  <span class="bg-green-400/20 text-green-300 px-2 py-1 rounded text-sm">SQL</span>
-                </div>
-                <div class="flex space-x-4">
-                  <a href="#" class="text-cyan-400 hover:text-cyan-300 transition-colors"> <i class="fas fa-external-link-alt mr-1"></i>More Info </a>
-                </div>
-              </div>
-            </a>
-          </div>
-
-          <!-- Project 2 -->
-          <div
-            class="project bg-slate-900 rounded-lg overflow-hidden card-hover border border-slate-700 transform transition-all duration-500 ease-out hover:scale-110 hover:shadow-2xl hover:shadow-cyan-500/20 hover:border-cyan-500/50 will-change-transform group"
-          >
-            <a href="/views/pages/coffee-shop.html">
-              <div class="project-image h-48 flex items-center justify-center overflow-hidden">
-                <div class="text-center transform transition-all duration-500 group-hover:scale-105">
-                  <img
-                    src="/public/img/coffee-shop/coffee-shop.png"
-                    alt="Coffee Life"
-                    class="w-full h-full object-cover transition-all duration-500 group-hover:brightness-110"
-                  />
-                </div>
-              </div>
-              <div class="p-6">
-                <h3 class="text-xl font-bold mb-3">Coffee Life</h3>
-                <p class="text-gray-300 mb-4">
-                  Coffee life was a mini project conducted in school to practice basic coding skills and to apply help practice to have clean and responsive coding
-                </p>
-                <div class="flex flex-wrap gap-2 mb-4">
-                  <span class="bg-orange-500/20 text-orange-400 px-2 py-1 rounded text-sm">HTML/CSS</span>
-                  <span class="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-sm">JavaScript</span>
-                  <span class="bg-green-600/20 text-green-500 px-2 py-1 rounded text-sm">Django</span>
-                  <span class="bg-green-400/20 text-green-300 px-2 py-1 rounded text-sm">SQL</span>
-                </div>
-                <div class="flex space-x-4">
-                  <a href="#" class="text-cyan-400 hover:text-cyan-300 transition-colors"> <i class="fas fa-external-link-alt mr-1"></i>More Info </a>
-                </div>
-              </div>
-            </a>
-          </div>
-
-          <!-- Project 3 -->
-          <div
-            class="project bg-slate-900 rounded-lg overflow-hidden card-hover border border-slate-700 transform transition-all duration-500 ease-out hover:scale-110 hover:shadow-2xl hover:shadow-cyan-500/20 hover:border-cyan-500/50 will-change-transform group"
-          >
-            <a href="/views/pages/killint-intent.html">
-              <div class="project-image h-48 flex items-center justify-center overflow-hidden">
-                <div class="text-center transform transition-all duration-500 group-hover:scale-105">
-                  <img
-                    src="/public/img/killing-intent/killing-intent.png"
-                    alt="Killing Intent"
-                    class="w-full h-full object-cover transition-all duration-500 group-hover:brightness-110"
-                  />
-                </div>
-              </div>
-              <div class="p-6">
-                <h3 class="text-xl font-bold mb-3">Killing Intent</h3>
-                <p class="text-gray-300 mb-4">
-                  A Card game where in you play as a detective, investigator or a witness, an idea created by, organized, and managed by me with my team.
-                </p>
-                <div class="flex flex-wrap gap-2 mb-4">
-                  <span class="bg-indigo-500/20 text-blue-400 px-2 py-1 rounded text-sm">Canva</span>
-                  <span class="bg-zinc-500/20 text-zinc-300 px-2 py-1 rounded text-sm">Unity</span>
-                </div>
-                <div class="flex space-x-4">
-                  <a href="#" class="text-cyan-400 hover:text-cyan-300 transition-colors"> <i class="fas fa-external-link-alt mr-1"></i>More Info</a>
-                </div>
-              </div>
-            </a>
-          </div>
-
-          <!-- Project 4 -->
-          <div
-            class="project bg-slate-900 rounded-lg overflow-hidden card-hover border border-slate-700 transform transition-all duration-500 ease-out hover:scale-110 hover:shadow-2xl hover:shadow-cyan-500/20 hover:border-cyan-500/50 will-change-transform group"
-          >
-            <a href="/views/pages/arboresque.html">
-              <div class="project-image h-48 flex items-center justify-center overflow-hidden">
-                <div class="text-center transform transition-all duration-500 group-hover:scale-105">
-                  <img
-                    src="/public/img/arboresque/arboresque.png"
-                    alt="Arboresque"
-                    class="w-full h-full object-cover transition-all duration-500 group-hover:brightness-110"
-                  />
-                </div>
-              </div>
-              <div class="p-6">
-                <h3 class="text-xl font-bold mb-3">Arboresque</h3>
-                <p class="text-gray-300 mb-4">
-                  A Novel game inspired by the famous "Dungeons and Dragons" designed with canva and created with unity with my teammates, story written by myself.
-                </p>
-                <div class="flex flex-wrap gap-2 mb-4">
-                  <span class="bg-indigo-500/20 text-blue-400 px-2 py-1 rounded text-sm">Canva</span>
-                  <span class="bg-zinc-500/20 text-zinc-300 px-2 py-1 rounded text-sm">Unity</span>
-                </div>
-                <div class="flex space-x-4">
-                  <a href="#" class="text-cyan-400 hover:text-cyan-300 transition-colors"> <i class="fas fa-external-link-alt mr-1"></i>More Info</a>
-                </div>
-              </div>
-            </a>
-          </div>
-
-          <!-- Hidden Projects Grid -->
-          <div id="hiddenProjects" class="md:hidden">
-            <!-- Project 5 (Example) -->
-            <div
-              class="project bg-slate-900 rounded-lg overflow-hidden card-hover border border-slate-700 transform transition-all duration-500 ease-out hover:scale-110 hover:shadow-2xl hover:shadow-cyan-500/20 hover:border-cyan-500/50 will-change-transform group"
-            >
-              <a href="/views/pages/case-record.html">
-                <div class="project-image h-48 flex items-center justify-center overflow-hidden">
-                  <div class="text-center transform transition-all duration-500 group-hover:scale-105">
-                    <img src="/public/img/ojt/ojt-login.png" alt="Your Project" class="w-full h-full object-cover transition-all duration-500 group-hover:brightness-110" />
-                  </div>
-                </div>
-                <div class="p-6">
-                  <h3 class="text-xl font-bold mb-3">Case Records Repository</h3>
-                  <p class="text-gray-300 mb-4">A system proposal to help with the meticulous task of manually sorting and recording criminal case records.</p>
-                  <div class="flex flex-wrap gap-2 mb-4">
-                    <!-- Your tech stack badges -->
-                    <span class="bg-orange-500/20 text-orange-400 px-2 py-1 rounded text-sm">HTML/CSS</span>
-                    <span class="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-sm">JavaScript</span>
-                    <span class="bg-green-600/20 text-green-500 px-2 py-1 rounded text-sm">NodeJS</span>
-                    <span class="bg-amber-400/20 text-amber-300 px-2 py-1 rounded text-sm">MariaDB</span>
-                    <span class="bg-sky-500/20 text-sky-400 px-2 py-1 rounded text-sm">React</span>
-                  </div>
-                  <div class="flex space-x-4">
-                    <a href="#" class="text-cyan-400 hover:text-cyan-300 transition-colors"> <i class="fas fa-external-link-alt mr-1"></i>More Info </a>
-                  </div>
-                </div>
-              </a>
-            </div>
-          </div>
-
-          <!-- Show More Button -->
-          <div class="text-center mt-12 col-span-2 hidden md:block">
-            <button
-              id="showMoreProjects"
-              class="hover:bg-cyan-600 text-white font-bold px-2 rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/30"
-            >
-              <i class="fa-solid fa-caret-down transition-transform duration-300 text-[30px]"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="py-20 bg-slate-900">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 class="text-4xl font-bold text-center mb-16">Get In <span class="text-cyan-400">Touch</span></h2>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <!-- Left Side - Contact Info and Form -->
-          <div>
-            <h3 class="text-2xl font-bold mb-6">Let's work together</h3>
-            <p class="text-gray-300 mb-8">
-              I'm always open to discussing new opportunities, interesting projects, or just having a chat about web development. Feel free to reach out!
-            </p>
-            <div class="flex flex-col space-y-4 mb-8 sm:flex-row md:place-content-around md:space-y-0">
-              <div class="flex items-center">
-                <div class="bg-cyan-500 p-3 rounded-lg mr-4">
-                  <i class="fas fa-envelope text-white"></i>
-                </div>
-                <div>
-                  <p class="text-gray-400">Email</p>
-                  <p class="text-white">pierreavest@email.com</p>
-                </div>
-              </div>
-
-              <div class="flex items-center">
-                <div class="bg-cyan-500 p-3 rounded-lg mr-4">
-                  <i class="fas fa-map-marker-alt text-white"></i>
-                </div>
-                <div>
-                  <p class="text-gray-400">Location</p>
-                  <p class="text-white">Valenzuela, Metro Manila</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- ✅ Closed Left Column -->
-
-            <!-- Message Form -->
-            <div class="max-w-2xl mx-auto bg-slate-800 p-8 rounded-lg mt-9">
-              <h2 class="text-3xl font-bold text-white mb-6 text-center">Contact Me</h2>
-
-              <form class="space-y-6">
-                <div>
-                  <label for="name" class="block text-sm font-medium text-gray-300"
-                    >Name
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      required
-                      class="w-full mt-2 px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300 text-white"
-                      placeholder="Your Name"
-                    />
-                  </label>
-                </div>
-
-                <div>
-                  <label for="email" class="block text-sm font-medium text-gray-300"
-                    >Email
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      required
-                      class="w-full mt-2 px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300 text-white"
-                      placeholder="Your Email"
-                    />
-                  </label>
-                </div>
-
-                <div>
-                  <label for="subject" class="block text-sm font-medium text-gray-300"
-                    >Subject
-                    <input
-                      type="text"
-                      id="subject"
-                      name="subject"
-                      required
-                      class="w-full mt-2 px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300 text-white"
-                      placeholder="Subject of your message"
-                    />
-                  </label>
-                </div>
-
-                <div>
-                  <label for="message" class="block text-sm font-medium text-gray-300"
-                    >Message
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows="5"
-                      required
-                      class="w-full mt-2 px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-300 resize-none text-white"
-                      placeholder="Your message here"
-                    ></textarea>
-                  </label>
-                </div>
-
-                <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-600 px-8 py-3 rounded-lg font-semibold transition-all duration-300 glow-effect">
-                  <i class="fas fa-paper-plane mr-2"></i>Send Message
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <!-- Right Side - CV Preview and Social Links -->
-          <div>
-            <!-- CV Preview -->
-            <div class="bg-slate-800 p-8 rounded-lg">
-              <!-- CV Preview Display -->
-              <div class="bg-white rounded-lg p-6 mb-6 shadow-lg">
-                <div class="text-gray-800">
-                  <img src="/public/img/cvupdted.png" alt="My Resume" class="w-full h-auto rounded-lg mb-4" />
-                </div>
-              </div>
-              <!-- Download Button -->
-              <a
-                href="/public/Pierre Avestruz-CV.pdf"
-                download
-                class="w-full bg-cyan-500 hover:bg-cyan-600 px-8 py-3 rounded-lg font-semibold transition-all duration-300 glow-effect inline-flex items-center justify-center"
-              >
-                <i class="fa-regular fa-file-pdf mr-2"></i>Download CV
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-slate-800 border-t border-slate-700 py-5">
-      <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
-        <div class="text-cyan font-bold text-xl me-0 md:me-8 mb-5 md:mb-0">
-          <img class="w-8 sm:w-11" src="/public/img/personal-logo-portfolio.png" alt="my personal logo" />
-        </div>
-        <div>
-          <p class="text-gray-400 mb-4">© 2026 Pierre Avestruz. All rights reserved.</p>
-          <p class="text-gray-500 text-sm">Built with passion and modern web technologies</p>
-        </div>
-        <div class="flex space-x-7 mt-4 md:mt-0">
-          <a href="https://github.com/Eldicky" target="_blank" class="text-gray-400 hover:text-cyan transition-colors">
-            <i class="fab fa-github text-[30px]"></i>
-          </a>
-          <a href="https://www.linkedin.com/in/pierre-eldric-avestruz-7ab829254/" target="_blank" class="text-gray-400 hover:text-cyan transition-colors">
-            <i class="fab fa-linkedin text-[30px]"></i>
-          </a>
-          <a href="https://www.facebook.com/Lil.Eldicky" target="_blank" class="text-gray-400 hover:text-cyan transition-colors">
-            <i class="fab fa-facebook-f text-[25px]"></i>
-          </a>
-        </div>
-      </div>
+    <footer>
+      <p>© 2026 Pierre Avestruz</p>
+      <ul>
+        <li><a href="mailto:pierreavest@gmail.com" aria-label="Email pierreavest@gmail.com" title="Email pierreavest@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg></a></li>
+        <li><a href="https://github.com/Eldicky" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+        <li><a href="https://www.linkedin.com/in/pierre-eldric-avestruz-7ab829254/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></li>
+        <li><a href="https://www.facebook.com/Lil.Eldicky" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a></li>
+      </ul>
     </footer>
-    <script src="/public/js/index.js"></script>
-    <!-- EmailJS Script -->
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    <script>
-      // Initialize EmailJS with your public key
-      emailjs.init("h3KtbWg07kVFd0pk3");
-    </script>
+
+    <dialog class="viewer" aria-labelledby="viewer-title">
+      <div class="viewer-top"><h2 id="viewer-title"></h2><button type="button" aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="viewer-shots"></div>
+    </dialog>
   </body>
 </html>

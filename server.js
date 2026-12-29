@@ -1,30 +1,14 @@
-const path = require("path");
-
+// Local preview only. The live site is served by Netlify.
 const express = require("express");
-const bodyParser = require("body-parser");
-const livereload = require("livereload");
-const connectLivereload = require("connect-livereload");
 
-const publicDirectory = path.join(__dirname, "public");
+const PORT = 3000;
 
-const app = express();
-const port = 3000;
-
-const liveReloadServer = livereload.createServer();
-liveReloadServer.watch(publicDirectory);
-
-app.use(connectLivereload());
-app.use(express.static(publicDirectory));
-
-app.set("view engine", "ejs");
-
-app.get("/", (req, res, next) => {
-  res.render("pages/index", {
-    pageTitle: "Home",
-    path: "/",
+express()
+  .use(express.static(__dirname))
+  .listen(PORT, "127.0.0.1", (error) => {
+    if (error) {
+      console.error(`Could not start the preview: ${error.message}`);
+      process.exit(1);
+    }
+    console.log(`Preview ready: http://localhost:${PORT}  (press Ctrl + C to stop)`);
   });
-});
-
-app.listen(port, () => {
-  console.log(`Server is running at http://localhost:${port}`);
-});
