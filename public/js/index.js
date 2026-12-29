@@ -37,28 +37,41 @@ const track = document.querySelector(".track");
 const tagSet = track.firstElementChild;
 track.append(...Array.from({ length: TAG_COPIES - 1 }, () => tagSet.cloneNode(true)));
 
-/* Project pictures open in a viewer. Phones follow the link to a new page instead. */
-const viewer = document.querySelector(".viewer");
-const roomForViewer = matchMedia("(min-width: 48rem)");
-document.querySelector(".cards").addEventListener("click", (event) => {
-  const link = event.target.closest(".shot, .screens");
-  if (!link || !roomForViewer.matches || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  event.preventDefault();
-  const card = link.closest(".card");
-  const title = card.querySelector("h3").textContent;
-  const pictures = [...card.querySelectorAll(".shot img")].map((img) => {
-    const copy = img.cloneNode();
-    copy.alt = `${title} screens`;
-    return copy;
-  });
-  viewer.querySelector("h2").textContent = title;
-  viewer.querySelector(".viewer-shots").replaceChildren(...pictures);
-  viewer.showModal();
-  viewer.querySelector(".viewer-shots").scrollTop = 0;
-});
-viewer.addEventListener("click", (event) => {
-  if (event.target === viewer || event.target.closest("button")) viewer.close();
-});
+/* Mockups fade through their screens: on hover or focus, or while in view on touch screens */
+const SCREEN_MS = 1900;
+const FIRST_SCREEN_MS = 500;
+function setUpMockup(card) {
+  const screens = [...card.querySelectorAll(".reel img")];
+  let timer = 0;
+  let current = 0;
+  const show = (index) => {
+    current = index;
+    screens.forEach((screen, i) => screen.classList.toggle("is-on", i === index));
+  };
+  const next = () => {
+    show((current + 1) % screens.length);
+    timer = setTimeout(next, SCREEN_MS);
+  };
+  const start = () => {
+    clearTimeout(timer);
+    screens.forEach((screen) => (screen.loading = "eager"));
+    timer = setTimeout(next, FIRST_SCREEN_MS);
+  };
+  const stop = () => {
+    clearTimeout(timer);
+    show(0);
+  };
+  if (screens.length < 2) return;
+  if (matchMedia("(hover: none)").matches) {
+    new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), { threshold: 0.8 }).observe(card.querySelector(".shot"));
+    return;
+  }
+  card.addEventListener("mouseenter", start);
+  card.addEventListener("mouseleave", stop);
+  card.addEventListener("focusin", (event) => event.target.matches(":focus-visible") && start());
+  card.addEventListener("focusout", stop);
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".card").forEach(setUpMockup);
 
 /* Line numbers down the side, like a code editor */
 const LINE_HEIGHT = 24;
@@ -81,6 +94,8 @@ const SCRAMBLE = 0.05; // width of the scrambled ring at the edge
 const PIXELS = 0.07; // width of the flat color ring behind it
 const LENS_REACH = 0.42; // size of the patch
 const LENS_EASE = 0.18; // how closely the patch follows the mouse
+const BORDER = 0.1; // how far the glitch reaches in from the picture's border
+const BORDER_CHANGE = 0.07; // chance that a border block changes in each frame
 const TOUCH_HOLD_MS = 1500; // how long the patch stays after a tap
 const canvas = document.querySelector(".portrait canvas");
 const ctx = canvas.getContext("2d");
@@ -143,6 +158,8 @@ function buildBlocks() {
     const centerY = (row + 0.5) / BLOCKS;
     const noise = (Math.random() - 0.5) * EDGE_NOISE;
     const [r, g, b, alpha] = pixels.subarray(i * 4, i * 4 + 4);
+    const hasInk = alpha > 0;
+    const fromTop = hasInk ? 1 : centerY; // the hair stays whole
     return {
       x,
       y,
@@ -151,6 +168,9 @@ function buildBlocks() {
       centerX,
       centerY,
       noise,
+      hasInk,
+      wear: 1 - Math.min(centerX, 1 - centerX, fromTop, 1 - centerY) / BORDER, // 1 at the border, 0 or less inside
+      roll: Math.random(),
       color: `rgb(${r} ${g} ${b} / ${alpha / 255})`,
     };
   });
@@ -178,6 +198,24 @@ function drawPhoto() {
     } else {
       ctx.drawImage(photo, x * scale, y * scale, width * scale, height * scale, x, y, width, height);
     }
+  }
+}
+
+/* Break the picture up near its border, so it never ends in a straight cut */
+function drawBorder(limit) {
+  for (const block of blocks) {
+    const { x, y, width, height, centerX, centerY, wear, hasInk } = block;
+    if (wear <= 0 || y > limit) continue;
+    if (Math.random() < BORDER_CHANGE) block.roll = Math.random();
+    const isPicture = hasInk || Math.hypot(centerX - lens.x, centerY - lens.y) < lens.reach;
+    if (!isPicture || block.roll > wear * 1.5) continue;
+    ctx.clearRect(x, y, width, height);
+    if (block.roll < wear * 0.9) continue;
+    ctx.fillStyle = block.roll < wear * 1.1 ? "#7163F1" : "#241B4B";
+    ctx.fillRect(x, y, width, height);
+    if (block.roll < wear * 1.1) continue;
+    ctx.fillStyle = "#9188EC";
+    ctx.fillText(GLYPHS[Math.floor(block.roll * 997) % GLYPHS.length], x + width * 0.2, y);
   }
 }
 
@@ -212,6 +250,7 @@ function paint(time) {
   flicker(shown);
   moveLens();
   drawPhoto();
+  drawBorder(shown);
 }
 
 const canMove = () => visible && !lessMotion.matches;
@@ -234,6 +273,7 @@ function paintStill() {
   ctx.drawImage(sheet, 0, 0);
   lens = STILL_LENS;
   drawPhoto();
+  drawBorder(size);
 }
 
 function followPointer(event) {
